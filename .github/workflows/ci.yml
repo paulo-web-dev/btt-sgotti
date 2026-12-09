@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -18,7 +18,7 @@ jobs:
           extensions: intl, pdo_sqlite, exif, gd, zip
           coverage: none
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -43,4 +43,8 @@ jobs:
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
       - name: Pest
-        run: vendor/bin/pest --ci
+        run: vendor/bin/pest --ci --log-junit storage/logs/junit.xml
+
+      - name: Falhas dos testes como anotações
+        if: failure()
+        run: test -f storage/logs/junit.xml && python3 .github/scripts/junit-annotations.py storage/logs/junit.xml
