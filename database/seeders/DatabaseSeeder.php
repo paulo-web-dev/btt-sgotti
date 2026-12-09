@@ -19,5 +19,10 @@ class DatabaseSeeder extends Seeder
             SlideSeeder::class,
             TeamMemberSeeder::class,
         ]);
+
+        // As fotos geram conversões WebP (lento): nos testes, só os que precisam chamam o FotosSeeder.
+        if (! app()->runningUnitTests()) {
+            $this->call(FotosSeeder::class);
+        }
     }
 }
