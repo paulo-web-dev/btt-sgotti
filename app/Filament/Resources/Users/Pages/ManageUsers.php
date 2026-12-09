@@ -13,7 +13,14 @@ class ManageUsers extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()
+                ->mutateDataUsing(function (array $data): array {
+                    // Quem é criado pelo painel recebe senha temporária e troca no primeiro acesso.
+                    $data['must_change_password'] = true;
+                    $data['is_active'] = true;
+
+                    return $data;
+                }),
         ];
     }
 }

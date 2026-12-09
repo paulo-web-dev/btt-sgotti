@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Widgets\AtalhosWidget;
 use App\Filament\Widgets\UltimosConteudosWidget;
+use App\Http\Middleware\ExigirTrocaDeSenha;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -92,6 +93,7 @@ class PainelPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                ExigirTrocaDeSenha::class,
             ]);
     }
 }
