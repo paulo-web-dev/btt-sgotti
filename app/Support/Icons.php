@@ -3,38 +3,43 @@
 namespace App\Support;
 
 /**
- * Ícones (Heroicons outline) que podem ser escolhidos no painel.
+ * Ícones (Lucide, traço fino) que podem ser escolhidos no painel.
+ * Sem balança nem martelo, conforme as orientações visuais do briefing.
  */
 class Icons
 {
     /** @var array<string, string> */
     public const OPTIONS = [
-        'check-circle' => 'Check',
-        'document-text' => 'Documento',
-        'document-magnifying-glass' => 'Análise de documento',
-        'users' => 'Pessoas',
-        'user' => 'Pessoa',
-        'briefcase' => 'Pasta',
-        'chat-bubble-left-right' => 'Conversa',
-        'chat-bubble-bottom-center-text' => 'Mensagem',
-        'globe-americas' => 'Globo',
-        'map-pin' => 'Localização',
-        'phone' => 'Telefone',
-        'envelope' => 'E-mail',
-        'clock' => 'Relógio',
-        'calendar-days' => 'Calendário',
-        'academic-cap' => 'Educação',
-        'building-library' => 'Instituição pública',
-        'home-modern' => 'Casa',
-        'shield-check' => 'Escudo',
-        'heart' => 'Saúde',
-        'hand-raised' => 'Mão',
-        'eye' => 'Visão',
-        'scale' => 'Balança',
+        'book-open' => 'Livro aberto',
+        'graduation-cap' => 'Formatura (educação)',
+        'wallet' => 'Carteira',
         'calculator' => 'Calculadora',
-        'clipboard-document-check' => 'Checklist',
-        'question-mark-circle' => 'Dúvida',
-        'light-bulb' => 'Ideia',
+        'file-text' => 'Documento',
+        'file-search' => 'Análise de documento',
+        'file-check' => 'Documento conferido',
+        'shield-check' => 'Escudo com check',
+        'badge-check' => 'Selo com check',
+        'sprout' => 'Broto (campo)',
         'sun' => 'Sol',
+        'hand' => 'Mão',
+        'heart-handshake' => 'Aperto de mãos',
+        'activity' => 'Batimento',
+        'bone' => 'Osso',
+        'eye' => 'Olho (visão)',
+        'ear' => 'Ouvido (audição)',
+        'users' => 'Pessoas',
+        'landmark' => 'Órgão público',
+        'briefcase' => 'Pasta',
+        'clock' => 'Relógio',
+        'target' => 'Alvo',
+        'globe' => 'Globo',
+        'map-pin' => 'Localização',
+        'message-circle' => 'Conversa',
+        'message-square-text' => 'Mensagem',
     ];
+
+    public static function isAllowed(?string $name): bool
+    {
+        return $name !== null && array_key_exists($name, self::OPTIONS);
+    }
 }

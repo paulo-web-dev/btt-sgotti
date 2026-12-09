@@ -13,10 +13,10 @@ return new class extends SettingsMigration
         $this->migrator->add('home.seo_description', 'Escritório de advocacia em Monções/SP especializado em Direito Previdenciário (INSS) e nos direitos dos servidores públicos. Atendimento presencial e online em todo o Brasil.');
 
         $this->migrator->add('home.faixa_itens', [
-            ['icone' => 'globe-americas', 'texto' => 'Atendimento online em todo o Brasil'],
+            ['icone' => 'globe', 'texto' => 'Atendimento online em todo o Brasil'],
             ['icone' => 'map-pin', 'texto' => 'Escritório em Monções/SP'],
-            ['icone' => 'chat-bubble-left-right', 'texto' => 'Atendimento pelo WhatsApp'],
-            ['icone' => 'document-magnifying-glass', 'texto' => 'Análise inicial do seu caso'],
+            ['icone' => 'message-circle', 'texto' => 'Atendimento pelo WhatsApp'],
+            ['icone' => 'file-search', 'texto' => 'Análise inicial do seu caso'],
         ]);
 
         $this->migrator->add('home.apresentacao_titulo', 'Advocacia previdenciária e de servidores públicos');
@@ -26,9 +26,9 @@ return new class extends SettingsMigration
         $this->migrator->add('home.quem_somos_texto', "Somos um escritório dedicado a duas áreas do Direito: o Direito Previdenciário e o Direito dos Servidores Públicos. Essa dedicação nos permite conhecer a fundo as regras do INSS, os regimes próprios de previdência e o estatuto dos servidores.\n\nAcreditamos que cada pessoa tem o direito de entender a sua situação antes de tomar qualquer decisão. Por isso, analisamos documentos com cuidado, explicamos as possibilidades com transparência e mantemos o cliente informado sobre o andamento do seu caso.");
 
         $this->migrator->add('home.valores', [
-            ['icone' => 'chat-bubble-bottom-center-text', 'titulo' => 'Clareza', 'texto' => 'explicamos o seu caso sem “juridiquês”.'],
+            ['icone' => 'message-square-text', 'titulo' => 'Clareza', 'texto' => 'explicamos o seu caso sem “juridiquês”.'],
             ['icone' => 'users', 'titulo' => 'Proximidade', 'texto' => 'atendimento direto com os advogados, presencial ou online.'],
-            ['icone' => 'briefcase', 'titulo' => 'Dedicação', 'texto' => 'atuação concentrada em Previdenciário e Servidores Públicos.'],
+            ['icone' => 'target', 'titulo' => 'Dedicação', 'texto' => 'atuação concentrada em Previdenciário e Servidores Públicos.'],
         ]);
 
         $this->migrator->add('home.areas_titulo', 'Áreas de Atuação');

@@ -15,6 +15,44 @@ use Illuminate\Database\Seeder;
  */
 class PageSeeder extends Seeder
 {
+    /**
+     * Ícone (Lucide) de cada card, pelo título.
+     *
+     * @var array<string, string>
+     */
+    private const CARD_ICONS = [
+        // Servidores
+        'Revisão de vencimentos e de aposentadoria' => 'calculator',
+        'Professores da rede estadual de São Paulo' => 'graduation-cap',
+        'Adicionais, gratificações, quinquênios e sexta-parte' => 'wallet',
+        'Licença-prêmio e sua conversão em dinheiro na aposentadoria' => 'clock',
+        'Aposentadoria no regime próprio (SPPREV e institutos municipais)' => 'landmark',
+        'Abono de permanência' => 'badge-check',
+        'Processos administrativos e disciplinares' => 'file-text',
+        // Benefício por incapacidade
+        'Auxílio por incapacidade temporária' => 'activity',
+        'Aposentadoria por incapacidade permanente' => 'shield-check',
+        'Auxílio-acidente' => 'bone',
+        // Auxílio-acidente
+        'Mãos e dedos' => 'hand',
+        'Braços, pernas e joelhos' => 'bone',
+        'Coluna e ombros' => 'activity',
+        'Visão e audição' => 'eye',
+        // Aposentadoria híbrida
+        'Trabalhou na roça quando jovem' => 'sprout',
+        'Tem pouca ou nenhuma contribuição' => 'calculator',
+        'Já recebe pensão do marido' => 'heart-handshake',
+        'Teve o pedido negado' => 'file-search',
+        // Outras aposentadorias
+        'Aposentadoria por idade' => 'clock',
+        'Aposentadoria por tempo de contribuição (regras de transição)' => 'calculator',
+        'Aposentadoria especial' => 'shield-check',
+        'Pensão por morte' => 'heart-handshake',
+        'Salário-maternidade' => 'users',
+        'Revisão de benefícios' => 'file-search',
+        'Planejamento de aposentadoria' => 'target',
+    ];
+
     public function run(): void
     {
         foreach ($this->pages() as $sort => $page) {
@@ -68,7 +106,7 @@ class PageSeeder extends Seeder
         return ['type' => 'cards', 'data' => [
             'titulo' => $titulo,
             'intro' => $intro,
-            'itens' => array_map(fn (array $item): array => ['titulo' => $item[0], 'texto' => $item[1], 'icone' => $item[2] ?? $icone], $itens),
+            'itens' => array_map(fn (array $item): array => ['titulo' => $item[0], 'texto' => $item[1], 'icone' => $item[2] ?? self::CARD_ICONS[$item[0]] ?? $icone], $itens),
         ]];
     }
 
@@ -122,6 +160,7 @@ class PageSeeder extends Seeder
     {
         return [
             'slug' => 'professores-estaduais-sp',
+            'illustration' => 'livro',
             'menu_group' => MenuGroup::Servidores,
             'menu_label' => 'Professores Estaduais de SP',
             'eyebrow' => 'Servidores Públicos · Magistério Estadual',
@@ -134,12 +173,12 @@ class PageSeeder extends Seeder
                     'Pensionistas de professores',
                     'Professores que estão perto de se aposentar e querem conferir as regras',
                 ]),
-                $this->lista('Situações que analisamos', [
-                    'Revisão salarial: cálculo de quinquênios e sexta-parte, incorporação de gratificações e adicionais',
-                    'Revisão de aposentadoria: paridade, integralidade e regras de transição',
-                    'Licença-prêmio não usufruída, convertida em dinheiro na aposentadoria',
-                    'Abono de permanência',
-                    'Descontos previdenciários sobre a aposentadoria',
+                $this->cards('Situações que analisamos', [
+                    ['Revisão salarial', 'Cálculo de quinquênios e sexta-parte, incorporação de gratificações e adicionais.', 'wallet'],
+                    ['Revisão de aposentadoria', 'Paridade, integralidade e regras de transição.', 'calculator'],
+                    ['Licença-prêmio', 'Licença-prêmio não usufruída, convertida em dinheiro na aposentadoria.', 'clock'],
+                    ['Abono de permanência', null, 'badge-check'],
+                    ['Descontos previdenciários', 'Descontos previdenciários sobre a aposentadoria.', 'file-text'],
                 ]),
                 $this->documentos('Documentos para a análise', [
                     'Holerites recentes (e, se possível, antigos)',
@@ -181,7 +220,7 @@ class PageSeeder extends Seeder
                     ['Aposentadoria no regime próprio (SPPREV e institutos municipais)', 'Análise das regras de aposentadoria do regime próprio, incluindo paridade, integralidade e regras de transição.'],
                     ['Abono de permanência', 'Orientação ao servidor que já cumpriu os requisitos para se aposentar e continua trabalhando.'],
                     ['Processos administrativos e disciplinares', 'Acompanhamento do servidor em sindicâncias e processos administrativos disciplinares.'],
-                ], null, 'check-circle'),
+                ]),
                 $this->destaque('É professor(a) da rede estadual de São Paulo? Veja a página com as situações que analisamos e os documentos necessários.', 'Direitos dos Professores da Rede Estadual de SP', '/professores-estaduais-sp'),
             ],
             'cta_label' => 'Sou servidor(a) e quero orientação',
@@ -199,6 +238,7 @@ class PageSeeder extends Seeder
     {
         return [
             'slug' => 'aposentadoria-rural',
+            'illustration' => 'sol-trigo',
             'menu_group' => MenuGroup::Previdenciario,
             'menu_label' => 'Aposentadoria Rural',
             'eyebrow' => 'Direito Previdenciário · INSS',
@@ -247,6 +287,7 @@ class PageSeeder extends Seeder
     {
         return [
             'slug' => 'aposentadoria-hibrida',
+            'illustration' => 'trigo-predio',
             'menu_group' => MenuGroup::Previdenciario,
             'menu_label' => 'Aposentadoria Híbrida',
             'eyebrow' => 'Direito Previdenciário · Mulher do Campo',
@@ -295,6 +336,7 @@ class PageSeeder extends Seeder
     {
         return [
             'slug' => 'beneficio-por-incapacidade',
+            'illustration' => 'prancheta',
             'menu_group' => MenuGroup::Previdenciario,
             'menu_label' => 'Benefício por Incapacidade',
             'eyebrow' => 'Direito Previdenciário · INSS',
@@ -339,6 +381,7 @@ class PageSeeder extends Seeder
     {
         return [
             'slug' => 'auxilio-acidente',
+            'illustration' => 'curativo',
             'menu_group' => MenuGroup::Previdenciario,
             'menu_label' => 'Auxílio-Acidente',
             'eyebrow' => 'Direito Previdenciário · INSS',
@@ -427,12 +470,12 @@ class PageSeeder extends Seeder
                 $this->cards('Aposentadorias e benefícios', [
                     ['Aposentadoria por idade', 'Para quem atingiu a idade mínima e o tempo mínimo de contribuição exigidos pelo INSS. Conferimos o tempo registrado no CNIS e os períodos que podem ser incluídos.'],
                     ['Aposentadoria por tempo de contribuição (regras de transição)', 'Quem já contribuía antes da Reforma da Previdência de 2019 pode se aposentar por uma das regras de transição. Comparamos as regras aplicáveis ao seu caso.'],
-                    ['Aposentadoria especial', 'Para quem trabalhou exposto a agentes nocivos à saúde, como ruído, produtos químicos ou agentes biológicos. A comprovação costuma ser feita pelo PPP e por laudos técnicos.'],
+                    ['Aposentadoria especial', 'Para quem trabalhou exposto a agentes nocivos, como ruído, produtos químicos ou agentes biológicos. A comprovação costuma ser feita pelo PPP e por laudos técnicos.'],
                     ['Pensão por morte', 'Benefício pago aos dependentes do segurado que faleceu. Orientamos sobre quem tem direito, prazos e documentos.'],
                     ['Salário-maternidade', 'Pago em caso de nascimento, adoção ou guarda judicial para adoção, inclusive para trabalhadoras rurais e contribuintes individuais.'],
                     ['Revisão de benefícios', 'Análise do cálculo de benefícios já concedidos, para verificar se há erros ou períodos que não foram considerados, observados os prazos legais.'],
                     ['Planejamento de aposentadoria', 'Estudo do histórico de contribuições para indicar quando e por qual regra a aposentadoria pode ser pedida.'],
-                ], null, 'check-circle'),
+                ]),
                 $this->lista('Veja também', [
                     'Aposentadoria rural',
                     'Aposentadoria híbrida',
@@ -464,9 +507,9 @@ class PageSeeder extends Seeder
             'blocks' => [
                 $this->texto(null, '<p>Somos um escritório dedicado a duas áreas do Direito: o Direito Previdenciário e o Direito dos Servidores Públicos. Essa dedicação nos permite conhecer a fundo as regras do INSS, os regimes próprios de previdência e o estatuto dos servidores.</p><p>Acreditamos que cada pessoa tem o direito de entender a sua situação antes de tomar qualquer decisão. Por isso, analisamos documentos com cuidado, explicamos as possibilidades com transparência e mantemos o cliente informado sobre o andamento do seu caso.</p>'),
                 $this->cards(null, [
-                    ['Clareza', 'Explicamos o seu caso sem “juridiquês”.', 'chat-bubble-bottom-center-text'],
+                    ['Clareza', 'Explicamos o seu caso sem “juridiquês”.', 'message-square-text'],
                     ['Proximidade', 'Atendimento direto com os advogados, presencial ou online.', 'users'],
-                    ['Dedicação', 'Atuação concentrada em Previdenciário e Servidores Públicos.', 'briefcase'],
+                    ['Dedicação', 'Atuação concentrada em Previdenciário e Servidores Públicos.', 'target'],
                 ]),
                 $this->cards('Como funciona o atendimento', [
                     ['1. Contato', 'Você fala com a gente pelo WhatsApp, telefone ou no escritório.'],
