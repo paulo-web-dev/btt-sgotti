@@ -9,7 +9,8 @@ use Illuminate\Database\Seeder;
 class AdminUserSeeder extends Seeder
 {
     /**
-     * Cria (ou atualiza) o administrador definido no .env (ADMIN_EMAIL / ADMIN_PASSWORD).
+     * Cria o administrador definido no .env (ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD) se ele não existir.
+     * Se já existir, não mexe em nada (nem na senha nem no perfil). Para promover alguém: php artisan app:criar-admin.
      */
     public function run(): void
     {
@@ -22,14 +23,16 @@ class AdminUserSeeder extends Seeder
             return;
         }
 
-        $user = User::firstOrNew(['email' => $email]);
-        $user->name = (string) config('site.admin.name', 'Administrador');
-        $user->role = UserRole::Admin;
-
-        if (! $user->exists) {
-            $user->password = $password;
+        if (User::query()->where('email', $email)->exists()) {
+            return;
         }
 
-        $user->save();
+        User::query()->create([
+            'name' => (string) config('site.admin.name', 'Administrador'),
+            'email' => $email,
+            'password' => $password,
+            'role' => UserRole::Admin,
+            'is_active' => true,
+        ]);
     }
 }
