@@ -1,9 +1,141 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource/playfair-display/500.css';
+@import '@fontsource/playfair-display/600.css';
+@import '@fontsource/playfair-display/700.css';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../../app/**/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-marinho: #0F2A44;
+    --color-petroleo: #1F4E6B;
+    --color-dourado: #B08D57;
+    --color-dourado-claro: #D9C29A;
+    --color-marfim: #F7F4EE;
+    --color-grafite: #2B2B2B;
+    --color-cinza: #6B6F76;
+    --color-whatsapp: #25D366;
+
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 6rem;
+    }
+
+    body {
+        @apply bg-white font-sans text-base leading-relaxed text-grafite antialiased;
+    }
+
+    h1, h2, h3 {
+        @apply font-serif text-marinho;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-dourado;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@utility container-site {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-center text-base font-semibold transition-colors duration-200;
+}
+
+@utility btn-primario {
+    @apply btn bg-dourado text-marinho hover:bg-dourado-claro;
+}
+
+@utility btn-contorno-claro {
+    @apply btn border border-white/80 text-white hover:bg-white hover:text-marinho;
+}
+
+@utility btn-contorno-escuro {
+    @apply btn border border-marinho text-marinho hover:bg-marinho hover:text-white;
+}
+
+@utility selo {
+    @apply inline-flex items-center gap-3 text-xs font-semibold tracking-[0.18em] text-dourado uppercase;
+
+    &::before {
+        content: '';
+        @apply block h-px w-8 shrink-0 bg-dourado;
+    }
+}
+
+@utility titulo-secao {
+    @apply font-serif text-3xl leading-tight text-marinho sm:text-4xl;
+}
+
+@utility linha-dourada {
+    @apply mt-4 block h-0.5 w-14 bg-dourado;
+}
+
+/* Texto rico (posts, blocos de texto, política). */
+@utility conteudo-rico {
+    @apply max-w-3xl text-lg leading-relaxed;
+
+    & > * + * {
+        @apply mt-5;
+    }
+
+    & h2 {
+        @apply mt-10 text-2xl;
+    }
+
+    & h3 {
+        @apply mt-8 text-xl;
+    }
+
+    & a {
+        @apply font-medium text-petroleo underline underline-offset-4 hover:text-marinho;
+    }
+
+    & ul {
+        @apply list-disc space-y-2 pl-6;
+    }
+
+    & ol {
+        @apply list-decimal space-y-2 pl-6;
+    }
+
+    & blockquote {
+        @apply border-l-4 border-dourado bg-marfim px-5 py-3 italic;
+    }
+
+    & img {
+        @apply h-auto max-w-full rounded-md;
+    }
+
+    & table {
+        @apply w-full border-collapse text-left text-base;
+    }
+
+    & th,
+    & td {
+        @apply border border-marinho/15 px-3 py-2;
+    }
 }
