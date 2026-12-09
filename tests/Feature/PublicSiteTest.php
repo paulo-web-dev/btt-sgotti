@@ -58,12 +58,18 @@ it('respeita as regras de conteúdo do escritório em todas as páginas pública
         $text = strip_tags($this->get($url)->assertOk()->getContent());
 
         expect($text)
-            ->not->toContain('Saúde', "{$url} menciona Saúde")
-            ->not->toContain('Trabalhista', "{$url} menciona Trabalhista")
+            ->not->toMatch('/trabalhista/iu', "{$url} menciona Trabalhista")
             ->not->toContain('Betete &', "{$url} usa & no nome")
             ->not->toContain('Betete &amp;', "{$url} usa & no nome")
             ->not->toMatch('/gr[áa]tis/iu', "{$url} menciona gratuidade")
             ->not->toMatch('/garant/iu', "{$url} usa 'garant'");
+
+        // Exceção documentada: a Política de Privacidade cita "saúde" no aviso de LGPD
+        // ("não envie informações de saúde pelo formulário"), que trata de dado sensível,
+        // não de oferta de serviço. Em todas as outras páginas a palavra é proibida.
+        if ($url !== '/politica-de-privacidade') {
+            expect($text)->not->toMatch('/saúde/iu', "{$url} menciona saúde");
+        }
     }
 });
 

@@ -32,7 +32,7 @@
                 <span class="linha-dourada"></span>
                 <p class="mt-5 text-grafite/90">
                     Os dados informados abaixo são usados somente para responder ao seu contato.
-                    Não envie documentos nem informações de saúde por aqui; se forem necessários, pediremos durante o atendimento.
+                    Não envie documentos, laudos ou exames por aqui; se forem necessários, pediremos durante o atendimento.
                 </p>
 
                 @if (session('contact_success'))
