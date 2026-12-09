@@ -43,8 +43,18 @@ jobs:
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
       - name: Pest
-        run: vendor/bin/pest --ci --log-junit storage/logs/junit.xml
+        shell: bash
+        run: |
+          set -o pipefail
+          vendor/bin/pest --ci --log-junit storage/logs/junit.xml 2>&1 | tee storage/logs/pest.txt
 
       - name: Falhas dos testes como anotações
         if: failure()
-        run: test -f storage/logs/junit.xml && python3 .github/scripts/junit-annotations.py storage/logs/junit.xml
+        shell: bash
+        run: |
+          if [ -f storage/logs/junit.xml ]; then
+            python3 .github/scripts/junit-annotations.py storage/logs/junit.xml
+          fi
+          # Sem relatório JUnit (o Pest parou antes): publica o fim da saída.
+          tail -c 3000 storage/logs/pest.txt | python3 -c "import sys; t=sys.stdin.read().replace('%','%25').replace('\r','%0D').replace('\n','%0A'); print('::error title=Saída do Pest::'+t)"
+          exit 1
