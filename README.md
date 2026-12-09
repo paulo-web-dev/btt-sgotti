@@ -44,6 +44,17 @@ Endereços:
 
 Para recriar tudo do zero com o conteúdo do briefing, use `php artisan migrate:fresh --seed`. Esse comando **apaga o banco**.
 
+### Fotos
+
+As fotos ficam em `database/seeders/fotos/` (WebP, Unsplash+, sem exigência de crédito). O `FotosSeeder` as anexa aos slides, às páginas (topo, ao lado de blocos e fundo da faixa final) e ao "Quem somos" da home. O mapeamento e os textos alternativos ficam no topo do arquivo.
+
+```bash
+php artisan db:seed --class=FotosSeeder                 # só preenche o que estiver sem foto
+FOTOS_FORCE=1 php artisan db:seed --class=FotosSeeder   # substitui também as trocadas no painel
+```
+
+A foto do "Quem somos" da página inicial é a **foto do topo da página O Escritório**. Para trocá-la, edite essa página no painel.
+
 ## Testes e qualidade
 
 ```bash
@@ -120,6 +131,29 @@ Regras do painel:
    * * * * * cd /caminho/do/site && php artisan queue:work --stop-when-empty --max-time=50 >> /dev/null 2>&1
    ```
 5. Faça backup diário do banco e da pasta `storage/app/public` (imagens).
+
+### Importação das notícias do site antigo (Fase 2)
+
+1. Importe o dump do banco antigo num MySQL separado e preencha `LEGACY_DB_*` no `.env`.
+2. Copie a pasta `public/fotos-noticias` do site antigo para o servidor.
+3. Simule antes:
+   ```bash
+   php artisan legacy:import-noticias /caminho/fotos-noticias --dry-run
+   ```
+4. Revise o relatório em `storage/app/import-noticias.csv`. Ele abre no Excel e mostra situação, categoria, motivo do arquivamento, autor e foto de cada notícia.
+5. Rode sem `--dry-run`.
+
+O comando é idempotente: pode ser rodado de novo e preserva o endereço, a capa e os ajustes de categoria ou situação feitos no painel. Ele faz o seguinte:
+- Arquiva as notícias de saúde e trabalhistas.
+- Classifica as demais em Servidores Públicos ou Direito Previdenciário, por palavra-chave.
+- Remove as crases acumuladas pelo editor antigo e sanitiza o HTML.
+- Converte as datas de UTC para o horário de São Paulo.
+- Cria os redirecionamentos 301:
+  - `/noticia/{id}` → `/conteudos/{slug}`, ou `/` para as arquivadas;
+  - `/noticias` → `/conteudos`;
+  - `/home` → `/`.
+
+Também é possível carregar o dump direto na conexão `legacy` com `--dump=arquivo.sql`.
 
 ### Produção
 

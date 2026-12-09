@@ -93,6 +93,8 @@ class ManageGeneralSettings extends SettingsPage
                             ->label('Código do widget de avaliações (Trustindex)')
                             ->rows(4)
                             ->columnSpanFull()
+                            ->notRegex('/<\/?\s*template/i')
+                            ->validationMessages(['not_regex' => 'O código não pode conter a tag <template>.'])
                             ->helperText('Cole o código fornecido pelo Trustindex. Só carrega após o consentimento de cookies. Nunca cole avaliações escritas à mão.'),
                     ]),
                 Section::make('SEO padrão')

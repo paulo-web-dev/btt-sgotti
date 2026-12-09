@@ -158,3 +158,20 @@ it('salva os textos da página inicial sem perder a estrutura', function (): voi
     expect(app(HomeSettings::class)->refresh()->toArray())->toEqual($antes);
     $this->get('/')->assertOk();
 });
+
+it('só o administrador edita o código do widget, que não pode fechar o <template>', function (): void {
+    $this->actingAs(editor());
+    $this->get(ManageGeneralSettings::getUrl())->assertForbidden();
+
+    $this->actingAs(admin());
+
+    livewire(ManageGeneralSettings::class)
+        ->fillForm(['reviews_widget_html' => '</template><script>alert(1)</script>'])
+        ->call('save')
+        ->assertHasFormErrors(['reviews_widget_html']);
+
+    livewire(ManageGeneralSettings::class)
+        ->fillForm(['reviews_widget_html' => "<script defer async src='https://cdn.trustindex.io/loader.js?abc'></script>"])
+        ->call('save')
+        ->assertHasNoFormErrors();
+});
