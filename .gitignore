@@ -33,3 +33,13 @@ Thumbs.db
 # Zip original das fotos (a pasta já tem os .webp extraídos)
 /database/seeders/fotos/*.zip
 /database/seeders/fotos/nao-usar-*
+
+# Segredos e dados reais (o repositório é público)
+.env.*
+!.env.example
+*.sql
+!tests/fixtures/*.sql
+*.sql.gz
+*.dump
+/database/*.sqlite*
+/storage/app/import-noticias.csv
