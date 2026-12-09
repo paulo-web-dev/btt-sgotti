@@ -62,13 +62,24 @@ class Post extends Model implements HasMedia
             }
 
             if (blank($post->excerpt) && filled($post->body)) {
-                $post->excerpt = Str::limit(trim((string) preg_replace('/\s+/', ' ', strip_tags($post->body))), 160);
+                $post->excerpt = static::excerptFrom($post->body);
             }
 
             if ($post->status === PostStatus::Published && $post->published_at === null) {
                 $post->published_at = now();
             }
         });
+    }
+
+    /**
+     * Resumo de 160 caracteres a partir de HTML já sanitizado (blocos viram espaço).
+     */
+    public static function excerptFrom(string $html, int $limit = 160): string
+    {
+        $texto = (string) preg_replace('/<\/(p|li|h[1-6]|blockquote|figcaption)>|<br\s*\/?>/i', ' ', $html);
+        $texto = html_entity_decode(strip_tags($texto), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return Str::limit(trim((string) preg_replace('/\s+/u', ' ', $texto)), $limit);
     }
 
     public static function uniqueSlug(string $title, ?int $ignoreId = null): string
