@@ -87,7 +87,7 @@ Os testes cobrem:
 | `DB_*` | Conexão MySQL/MariaDB em produção |
 | `QUEUE_CONNECTION` | `database`. O e-mail do formulário é enviado pela fila |
 | `MAIL_*` | SMTP. O remetente deve ser um endereço do domínio do escritório |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primeiro administrador, criado pelo `db:seed` |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primeiro administrador, criado pelo `db:seed` se não existir (opcional: prefira `php artisan app:criar-admin`) |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile no formulário. Vazias = desligado |
 
 O WhatsApp, os telefones, o e-mail que recebe o formulário, o endereço, o mapa, o GA4 e o widget de avaliações **não** ficam no `.env`. Eles são definidos no painel, em *Configurações → Dados do escritório*.
@@ -107,6 +107,29 @@ Regras do painel:
 - Não existe cadastro público.
 - Em produção, o 2FA (aplicativo autenticador) é obrigatório no primeiro acesso.
 - Páginas com texto que o escritório ainda precisa revisar mostram um aviso e aparecem no painel inicial.
+
+### Usuários e administradores
+
+| Perfil | Pode |
+|---|---|
+| Administrador | Tudo: conteúdo, configurações, redirecionamentos, log de atividades e usuários (inclusive outros administradores) |
+| Editor | Só conteúdo: páginas, carrossel, equipe, conteúdos e categorias |
+
+**Criar um usuário pelo painel** (só administradores): Configurações → Usuários → "Novo usuário". Informe nome, e-mail, perfil e uma senha temporária, e passe a senha à pessoa por um canal seguro. No primeiro acesso, o painel obriga a pessoa a trocá-la.
+
+- Para redefinir a senha de alguém, edite o usuário e preencha "Nova senha temporária". A troca volta a ser obrigatória.
+- Ninguém é excluído: use "Desativar". A pessoa perde o acesso na hora, e os conteúdos e o histórico dela são mantidos.
+- Ninguém altera o próprio perfil nem se desativa.
+- O último administrador ativo não pode ser rebaixado nem desativado.
+- Criação, mudança de perfil e desativação ficam no log de atividades.
+
+**Criar o primeiro administrador**, sem gravar senha em nenhum arquivo:
+
+```bash
+php artisan app:criar-admin
+```
+
+O comando pede nome, e-mail e senha (a senha não aparece ao digitar). Se o e-mail já existir, ele promove o usuário a administrador e o reativa. Como alternativa, o `db:seed` cria o administrador definido em `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` no `.env`, só se ele ainda não existir.
 
 ## Deploy
 
