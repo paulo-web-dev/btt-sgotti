@@ -7,20 +7,7 @@
     <x-site.carousel :slides="$slides" />
 
     {{-- Faixa de 4 ícones --}}
-    @if (count($home->faixa_itens))
-        <section aria-label="Formas de atendimento" class="border-b border-marinho/10 bg-white">
-            <ul class="container-site grid grid-cols-2 gap-x-6 gap-y-8 py-10 lg:grid-cols-4">
-                @foreach ($home->faixa_itens as $item)
-                    <li class="flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
-                        <span class="flex size-12 shrink-0 items-center justify-center rounded-full border border-dourado/50">
-                            <x-site.icon :name="$item['icone'] ?? null" class="size-6 text-dourado" />
-                        </span>
-                        <span class="text-[0.95rem] font-medium leading-snug text-marinho">{{ $item['texto'] }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        </section>
-    @endif
+    <x-site.faixa-confianca :itens="$home->faixa_itens" />
 
     {{-- Apresentação --}}
     <section class="bg-white py-20">
@@ -32,27 +19,29 @@
     </section>
 
     {{-- Quem somos + valores --}}
+    @php $fotoEscritorio = $escritorio?->getFirstMedia('hero_image'); @endphp
     <section id="quem-somos" class="bg-marfim py-20">
-        <div class="container-site grid gap-12 lg:grid-cols-2 lg:items-start">
-            <div>
-                <x-site.section-heading :title="$home->quem_somos_titulo" />
-                <div class="mt-6 space-y-4 text-lg leading-relaxed">
-                    @foreach (preg_split('/\R{2,}/', trim($home->quem_somos_texto)) as $paragraph)
-                        <p>{{ $paragraph }}</p>
-                    @endforeach
+        <div class="container-site">
+            <div @class(['grid gap-12 lg:items-center', 'lg:grid-cols-2' => $fotoEscritorio])>
+                <div>
+                    <x-site.section-heading :title="$home->quem_somos_titulo" />
+                    <div class="mt-6 space-y-4 text-lg leading-relaxed">
+                        @foreach (preg_split('/\R{2,}/', trim($home->quem_somos_texto)) as $paragraph)
+                            <p>{{ $paragraph }}</p>
+                        @endforeach
+                    </div>
+                    <a href="{{ url('/o-escritorio') }}" class="btn-contorno-escuro mt-8">Conheça o escritório</a>
                 </div>
-                <a href="{{ url('/o-escritorio') }}" class="btn-contorno-escuro mt-8">Conheça o escritório</a>
+                @if ($fotoEscritorio)
+                    <x-site.foto :media="$fotoEscritorio" :alt="$escritorio->hero_image_alt" class="w-full max-w-[560px] lg:justify-self-end" />
+                @endif
             </div>
-            <ul class="grid gap-5">
+            <ul class="mt-14 grid gap-6 md:grid-cols-3">
                 @foreach ($home->valores as $valor)
-                    <li class="flex gap-5 rounded-lg bg-white p-6 shadow-sm ring-1 ring-marinho/10">
-                        <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-marinho">
-                            <x-site.icon :name="$valor['icone'] ?? null" class="size-6 text-dourado" />
-                        </span>
-                        <div>
-                            <h3 class="font-serif text-xl text-marinho">{{ $valor['titulo'] }}</h3>
-                            <p class="mt-1 text-grafite/90">{{ \Illuminate\Support\Str::ucfirst($valor['texto']) }}</p>
-                        </div>
+                    <li class="rounded-[4px] bg-white p-7 shadow-sm ring-1 ring-marinho/10">
+                        <x-site.icon :name="$valor['icone'] ?? null" class="size-10 text-dourado" />
+                        <h3 class="mt-4 font-serif text-xl text-marinho">{{ $valor['titulo'] }}</h3>
+                        <p class="mt-1 text-grafite/90">{{ \Illuminate\Support\Str::ucfirst($valor['texto']) }}</p>
                     </li>
                 @endforeach
             </ul>

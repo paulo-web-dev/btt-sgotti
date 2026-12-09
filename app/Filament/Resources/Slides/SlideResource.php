@@ -15,6 +15,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
@@ -100,6 +101,7 @@ class SlideResource extends Resource
             ->reorderable('sort')
             ->columns([
                 TextColumn::make('sort')->label('#')->width('3rem'),
+                SpatieMediaLibraryImageColumn::make('background')->label('Foto')->collection('background')->conversion('card')->imageHeight(48)->placeholder('Ilustração'),
                 TextColumn::make('title')->label('Título')->wrap()->description(fn (Slide $record): ?string => $record->eyebrow),
                 TextColumn::make('page.title')->label('Página')->wrap(),
                 ToggleColumn::make('is_active')->label('Ativo'),

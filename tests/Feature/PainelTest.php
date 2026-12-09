@@ -20,6 +20,7 @@ use App\Models\TeamMember;
 use App\Models\User;
 use App\Settings\GeneralSettings;
 use App\Settings\HomeSettings;
+use Database\Seeders\FotosSeeder;
 use Filament\Actions\CreateAction;
 use Illuminate\Http\UploadedFile;
 
@@ -36,7 +37,8 @@ function admin(): User
 function normalizaHtml(mixed $valor): mixed
 {
     if (is_array($valor)) {
-        return array_map(normalizaHtml(...), $valor);
+        // Campos opcionais vazios (ex.: imagem do bloco) entram como null ao salvar.
+        return array_map(normalizaHtml(...), array_filter($valor, fn ($v) => $v !== null));
     }
 
     return is_string($valor) ? html_entity_decode(preg_replace('/>\s+</', '><', trim($valor))) : $valor;
@@ -131,6 +133,7 @@ it('cria slide pelo painel', function (): void {
 });
 
 it('salva cada página pelo painel sem alterar os blocos do seeder', function (): void {
+    $this->seed(FotosSeeder::class);
     $this->actingAs(admin());
 
     foreach (Page::query()->get() as $page) {

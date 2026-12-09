@@ -33,26 +33,33 @@
                 class="relative w-full shrink-0 snap-start overflow-hidden"
             >
                 @if ($background)
+                    @php $img = \App\Support\Responsive::attributes($background); @endphp
                     <img
-                        src="{{ $background->getUrl('hero') }}"
+                        src="{{ $img['src'] }}"
+                        @if ($img['srcset']) srcset="{{ $img['srcset'] }}" sizes="(min-width: 980px) 64vw, 100vw" @endif
                         alt="{{ $slide->background_alt }}"
-                        class="absolute inset-0 size-full object-cover"
+                        @if ($img['width']) width="{{ $img['width'] }}" height="{{ $img['height'] }}" @endif
+                        class="absolute inset-y-0 right-0 h-full w-full object-cover min-[980px]:w-[64%]"
                         @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif
-                        width="1920" height="1280"
+                        data-slide-photo
                     >
-                    <div class="absolute inset-0 bg-marinho/70" aria-hidden="true"></div>
+                    <div class="slide-overlay absolute inset-0" aria-hidden="true"></div>
                 @endif
 
-                <div class="container-site relative grid min-h-[calc(80svh-5rem)] items-center gap-8 py-14 lg:min-h-[80vh] lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
-                    <div class="text-center lg:text-left">
+                @php $hasIllustration = ! $background && $slide->illustration && array_key_exists($slide->illustration, \App\Models\Slide::ILLUSTRATIONS); @endphp
+                <div @class([
+                    'container-site relative z-10 grid min-h-[calc(80svh-5rem)] items-center gap-8 pt-14 pb-28 min-[980px]:min-h-[80vh] min-[980px]:py-20',
+                    'min-[980px]:grid-cols-[1.15fr_0.85fr]' => $hasIllustration,
+                ])>
+                    <div @class(['text-center min-[980px]:text-left', 'max-w-2xl' => $background])>
                         @if ($slide->eyebrow)
-                            <p class="selo justify-center lg:justify-start">{{ $slide->eyebrow }}</p>
+                            <p class="selo justify-center max-[979px]:before:hidden min-[980px]:justify-start">{{ $slide->eyebrow }}</p>
                         @endif
-                        <h2 class="mt-5 font-serif text-4xl leading-[1.1] text-white sm:text-5xl lg:text-[3.6rem]">{{ $slide->title }}</h2>
+                        <h2 class="mt-5 font-serif text-4xl leading-[1.1] text-white sm:text-5xl min-[980px]:text-[3.6rem]">{{ $slide->title }}</h2>
                         @if ($slide->subtitle)
-                            <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/80 lg:mx-0">{{ $slide->subtitle }}</p>
+                            <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/85 min-[980px]:mx-0">{{ $slide->subtitle }}</p>
                         @endif
-                        <div class="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+                        <div class="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center min-[980px]:justify-start">
                             @if ($href && $slide->primary_label)
                                 <a href="{{ $href }}" class="btn-primario w-full sm:w-auto">
                                     {{ $slide->primary_label }}
@@ -65,9 +72,9 @@
                         </div>
                     </div>
 
-                    @if (! $background && $slide->illustration && array_key_exists($slide->illustration, \App\Models\Slide::ILLUSTRATIONS))
-                        <div class="order-first mx-auto w-40 sm:w-56 lg:order-none lg:w-full lg:max-w-md">
-                            <x-dynamic-component :component="'illustration.'.$slide->illustration" class="h-auto w-full" />
+                    @if ($hasIllustration)
+                        <div class="order-first mx-auto aspect-square w-40 sm:w-56 min-[980px]:order-none min-[980px]:w-full min-[980px]:max-w-md">
+                            <x-dynamic-component :component="'illustration.'.$slide->illustration" class="size-full" />
                         </div>
                     @endif
                 </div>
@@ -76,8 +83,8 @@
     </div>
 
     @if ($total > 1)
-        <div class="pointer-events-none absolute inset-x-0 bottom-6">
-            <div class="container-site flex items-center justify-center gap-4 lg:justify-start">
+        <div class="pointer-events-none absolute inset-x-0 bottom-6 z-20">
+            <div class="container-site flex items-center justify-center gap-4 min-[980px]:justify-start">
                 <button type="button" x-on:click="userGo(active - 1)" class="pointer-events-auto hidden size-10 items-center justify-center rounded-full border border-white/30 text-white/80 hover:border-dourado hover:text-dourado sm:inline-flex" aria-label="Slide anterior">
                     <x-heroicon-o-chevron-left class="size-5" aria-hidden="true" />
                 </button>

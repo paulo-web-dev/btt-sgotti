@@ -5,11 +5,13 @@ namespace App\Filament\Support;
 use App\Support\Icons;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Fieldset;
 
 /**
  * Os 7 tipos de bloco das páginas internas (Builder do Filament).
@@ -43,6 +45,39 @@ class PageBlocks
         return TextInput::make('titulo')->label('Título do bloco')->maxLength(200);
     }
 
+    /**
+     * Foto opcional ao lado do bloco (lista, cards, documentos).
+     */
+    private static function imagemLateral(): Fieldset
+    {
+        return Fieldset::make('Foto ao lado (opcional)')
+            ->columns(3)
+            ->schema([
+                FileUpload::make('imagem')
+                    ->label('Foto')
+                    ->image()
+                    ->acceptedFileTypes(['image/webp', 'image/jpeg', 'image/png'])
+                    ->disk('public')
+                    ->directory('paginas/blocos')
+                    ->visibility('public')
+                    ->maxSize(4096)
+                    ->imageEditor()
+                    ->imageEditorAspectRatioOptions(['4:3'])
+                    ->imageResizeMode('contain')
+                    ->imageResizeTargetWidth('1200')
+                    ->imageResizeTargetHeight('1200')
+                    ->helperText('Recortada em 4:3. Use fotos reais, sem martelo ou balança.'),
+                TextInput::make('imagem_alt')
+                    ->label('Descrição da foto (texto alternativo)')
+                    ->requiredWith('imagem')
+                    ->maxLength(200),
+                Select::make('posicao_imagem')
+                    ->label('Lado da foto')
+                    ->options(['direita' => 'Direita', 'esquerda' => 'Esquerda'])
+                    ->placeholder('Automático (alterna)'),
+            ]);
+    }
+
     private static function intro(): Textarea
     {
         return Textarea::make('intro')->label('Texto acima (opcional)')->rows(2);
@@ -61,6 +96,7 @@ class PageBlocks
                     ->simple(TextInput::make('texto')->required()->maxLength(400))
                     ->reorderable()
                     ->addActionLabel('Adicionar item'),
+                self::imagemLateral(),
             ]);
     }
 
@@ -103,12 +139,14 @@ class PageBlocks
                     ->schema([
                         TextInput::make('titulo')->label('Título')->required()->maxLength(200),
                         Textarea::make('texto')->label('Texto curto')->rows(2),
-                        Select::make('icone')->label('Ícone (opcional)')->options(Icons::OPTIONS)->searchable(),
+                        Select::make('icone')->label('Ícone (opcional)')->options(Icons::OPTIONS)->searchable()
+                            ->helperText('Ícone em traço fino, dourado, acima do título.'),
                     ])
                     ->columns(1)
                     ->collapsible()
                     ->itemLabel(fn (array $state): ?string => $state['titulo'] ?? null)
                     ->addActionLabel('Adicionar card'),
+                self::imagemLateral(),
             ]);
     }
 
@@ -124,6 +162,7 @@ class PageBlocks
                     ->label('Documentos')
                     ->simple(TextInput::make('texto')->required()->maxLength(300))
                     ->addActionLabel('Adicionar documento'),
+                self::imagemLateral(),
             ]);
     }
 

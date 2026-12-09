@@ -1,9 +1,5 @@
 @props(['title', 'eyebrow' => null, 'intro' => null, 'breadcrumb' => null, 'parent' => null])
 <section class="relative overflow-hidden bg-marinho text-white">
-    <svg class="pointer-events-none absolute -right-24 -bottom-40 hidden size-[30rem] lg:block" viewBox="0 0 400 400" aria-hidden="true">
-        <circle cx="200" cy="200" r="190" fill="none" stroke="#B08D57" stroke-opacity="0.35" stroke-width="1.5" />
-        <circle cx="200" cy="200" r="160" fill="#1F4E6B" fill-opacity="0.55" />
-    </svg>
     <div class="container-site relative py-14 lg:py-20">
         @if ($breadcrumb)
             <nav aria-label="Você está em" class="mb-6 text-sm text-white/70">

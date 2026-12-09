@@ -20,7 +20,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property array<int, array{type: string, data: array<string, mixed>}>|null $blocks
  */
 #[Fillable([
-    'slug', 'title', 'menu_label', 'eyebrow', 'intro', 'blocks', 'cta_title', 'cta_label', 'whatsapp_message',
+    'slug', 'title', 'menu_label', 'eyebrow', 'intro', 'illustration', 'blocks', 'cta_title', 'cta_label', 'whatsapp_message',
     'menu_group', 'sort', 'is_published', 'hero_image_alt', 'seo_title', 'seo_description', 'review_note',
 ])]
 class Page extends Model implements HasMedia
@@ -55,6 +55,7 @@ class Page extends Model implements HasMedia
     {
         $this->addMediaCollection('hero_image')->singleFile();
         $this->addMediaCollection('og_image')->singleFile();
+        $this->addMediaCollection('cta_background')->singleFile();
     }
 
     /**
@@ -68,6 +69,11 @@ class Page extends Model implements HasMedia
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    public function hasIllustration(): bool
+    {
+        return filled($this->illustration) && array_key_exists($this->illustration, Slide::ILLUSTRATIONS);
     }
 
     public function menuLabel(): string

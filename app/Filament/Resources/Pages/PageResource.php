@@ -8,6 +8,7 @@ use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\Support\PageBlocks;
 use App\Models\Page;
+use App\Models\Slide;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -90,6 +91,11 @@ class PageResource extends Resource
                                     TextInput::make('menu_label')->label('Nome curto no menu')->maxLength(80),
                                 ]),
                                 Textarea::make('intro')->label('Introdução')->rows(4),
+                                Select::make('illustration')
+                                    ->label('Ilustração do topo (sem foto)')
+                                    ->options(Slide::ILLUSTRATIONS)
+                                    ->placeholder('Nenhuma')
+                                    ->helperText('Aparece só quando a página não tem foto do topo.'),
                                 PageBlocks::builder(),
                             ]),
                         Tab::make('WhatsApp e faixa final')
@@ -118,11 +124,18 @@ class PageResource extends Resource
                                     ->image()
                                     ->imageEditor()
                                     ->maxSize(8192)
-                                    ->helperText('Recebe sobreposição azul-marinho. Use fotos reais, sem clichês.'),
+                                    ->imageEditorAspectRatioOptions(['4:3'])
+                                    ->helperText('Aparece à direita do título, com moldura dourada. Use fotos reais, sem clichês.'),
                                 TextInput::make('hero_image_alt')
                                     ->label('Descrição da foto (texto alternativo)')
                                     ->requiredWith('hero_image')
                                     ->maxLength(200),
+                                SpatieMediaLibraryFileUpload::make('cta_background')
+                                    ->label('Foto de fundo da faixa final (opcional)')
+                                    ->collection('cta_background')
+                                    ->image()
+                                    ->maxSize(8192)
+                                    ->helperText('Decorativa: recebe sobreposição azul-marinho a 85%, por isso não precisa de descrição.'),
                                 SpatieMediaLibraryFileUpload::make('og_image')
                                     ->label('Imagem de compartilhamento (redes sociais)')
                                     ->collection('og_image')

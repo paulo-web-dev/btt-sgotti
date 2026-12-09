@@ -139,3 +139,36 @@
         @apply border border-marinho/15 px-3 py-2;
     }
 }
+
+/* Foto com moldura dourada deslocada (hero das páginas, "Quem somos", blocos). */
+@utility foto-moldura {
+    position: relative;
+    isolation: isolate;
+    margin: 0 14px 14px 0;
+
+    & > img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 3px;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 14px -14px -14px 14px;
+        border: 1.5px solid var(--color-dourado);
+        border-radius: 3px;
+        z-index: -1;
+    }
+}
+
+/* Carrossel com foto: degradê marinho da esquerda (desktop) ou vertical (celular). */
+@utility slide-overlay {
+    background: linear-gradient(180deg, rgba(15, 42, 68, 0.78), rgba(15, 42, 68, 0.92));
+
+    @media (width >= 980px) {
+        background: linear-gradient(90deg, #0f2a44 0%, #0f2a44 36%, rgba(15, 42, 68, 0.72) 58%, rgba(15, 42, 68, 0.3) 100%);
+    }
+}
