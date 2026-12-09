@@ -1,0 +1,20 @@
+# Produção/homologação: container PHP 8.4 + Apache em 127.0.0.1:8081.
+# O Apache do servidor faz o SSL e o proxy reverso. O MySQL é o do host (DB_HOST=127.0.0.1).
+# O .env do projeto é lido pelo próprio Laravel (o diretório é montado no container).
+services:
+  app:
+    container_name: btt-sgotti
+    image: btt-sgotti:php8.4
+    build:
+      context: ./docker/production
+      dockerfile: Dockerfile
+    network_mode: host
+    volumes:
+      - .:/var/www/html
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8081/up') === false ? 1 : 0);"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
