@@ -502,7 +502,7 @@ class PageSeeder extends Seeder
 <h2>3. Para que usamos os dados</h2>
 <ul>
 <li>Responder ao seu contato e prestar o atendimento solicitado.</li>
-<li>Garantir a segurança do site e evitar abusos (por exemplo, envio automatizado de mensagens).</li>
+<li>Proteger o site e evitar abusos (por exemplo, envio automatizado de mensagens).</li>
 <li>Com o seu consentimento, medir a audiência do site de forma agregada.</li>
 </ul>
 <h2>4. Bases legais</h2>

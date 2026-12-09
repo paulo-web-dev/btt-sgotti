@@ -1,6 +1,6 @@
 @props(['post', 'headingLevel' => 'h2'])
 @php $cover = $post->getFirstMedia('cover'); @endphp
-<article class="group relative flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-marinho/10 transition-shadow hover:shadow-md">
+<article data-post-card class="group relative flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-marinho/10 transition-shadow hover:shadow-md">
     @if ($cover)
         <img src="{{ $cover->getUrl('card') }}" alt="{{ $post->cover_alt }}" loading="lazy" width="960" height="540" class="aspect-[16/9] w-full object-cover">
     @else

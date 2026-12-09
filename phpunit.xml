@@ -31,6 +31,13 @@
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="ADMIN_NAME" value="Admin Teste"/>
+        <env name="ADMIN_EMAIL" value="admin@teste.test"/>
+        <env name="ADMIN_PASSWORD" value="senha-de-teste-123"/>
+        <env name="TURNSTILE_SITE_KEY" value=""/>
+        <env name="TURNSTILE_SECRET_KEY" value=""/>
+        <env name="SITE_NOINDEX" value="false"/>
+        <env name="FORCE_HTTPS" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
     </php>
 </phpunit>
