@@ -24,6 +24,23 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class PainelPanelProvider extends PanelProvider
 {
+    /**
+     * Paleta sóbria derivada do azul-petróleo do site (#1F4E6B): o gerador
+     * automático do Filament satura demais tons escuros.
+     *
+     * @return array<int, string>
+     */
+    private static function petroleo(): array
+    {
+        $tons = [
+            50 => [0.97, 0.01], 100 => [0.94, 0.02], 200 => [0.88, 0.035], 300 => [0.80, 0.05],
+            400 => [0.66, 0.065], 500 => [0.53, 0.075], 600 => [0.43, 0.072], 700 => [0.37, 0.066],
+            800 => [0.32, 0.058], 900 => [0.27, 0.05], 950 => [0.21, 0.042],
+        ];
+
+        return array_map(fn (array $t): string => "oklch({$t[0]} {$t[1]} 238)", $tons);
+    }
+
     public function panel(Panel $panel): Panel
     {
         return $panel
@@ -41,8 +58,9 @@ class PainelPanelProvider extends PanelProvider
             ->requiresMultiFactorAuthentication(fn (): bool => app()->isProduction())
             ->brandName('Betete e Sgotti Advogados')
             ->favicon(asset('favicon.svg'))
+            ->darkMode(false)
             ->colors([
-                'primary' => Color::hex('#1F4E6B'),
+                'primary' => self::petroleo(),
                 'gray' => Color::Slate,
                 'warning' => Color::hex('#B08D57'),
             ])

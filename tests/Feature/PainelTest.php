@@ -6,6 +6,7 @@ use App\Filament\Pages\ManageHomeSettings;
 use App\Filament\Resources\Activities\ActivityResource;
 use App\Filament\Resources\Categories\CategoryResource;
 use App\Filament\Resources\Pages\PageResource;
+use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Posts\PostResource;
 use App\Filament\Resources\Redirects\RedirectResource;
 use App\Filament\Resources\Slides\Pages\ManageSlides;
@@ -18,6 +19,7 @@ use App\Models\Post;
 use App\Models\TeamMember;
 use App\Models\User;
 use App\Settings\GeneralSettings;
+use App\Settings\HomeSettings;
 use Filament\Actions\CreateAction;
 use Illuminate\Http\UploadedFile;
 
@@ -26,6 +28,18 @@ use function Pest\Livewire\livewire;
 function admin(): User
 {
     return User::query()->where('email', 'admin@teste.test')->firstOrFail();
+}
+
+/**
+ * O RichEditor normaliza o HTML (quebras de linha entre tags, entidades): compara o conteúdo.
+ */
+function normalizaHtml(mixed $valor): mixed
+{
+    if (is_array($valor)) {
+        return array_map(normalizaHtml(...), $valor);
+    }
+
+    return is_string($valor) ? html_entity_decode(preg_replace('/>\s+</', '><', trim($valor))) : $valor;
 }
 
 function editor(): User
@@ -114,4 +128,30 @@ it('cria slide pelo painel', function (): void {
         ->assertHasNoFormErrors();
 
     $this->assertDatabaseHas('slides', ['title' => 'Slide de teste']);
+});
+
+it('salva cada página pelo painel sem alterar os blocos do seeder', function (): void {
+    $this->actingAs(admin());
+
+    foreach (Page::query()->get() as $page) {
+        $antes = $page->blocks;
+
+        livewire(EditPage::class, ['record' => $page->getRouteKey()])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect(normalizaHtml($page->fresh()->blocks))->toEqual(normalizaHtml($antes), "Blocos alterados em /{$page->slug}");
+        $this->get('/'.$page->slug)->assertOk();
+    }
+});
+
+it('salva os textos da página inicial sem perder a estrutura', function (): void {
+    $this->actingAs(admin());
+
+    $antes = app(HomeSettings::class)->toArray();
+
+    livewire(ManageHomeSettings::class)->call('save')->assertHasNoFormErrors();
+
+    expect(app(HomeSettings::class)->refresh()->toArray())->toEqual($antes);
+    $this->get('/')->assertOk();
 });

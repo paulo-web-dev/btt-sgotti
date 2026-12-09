@@ -12,6 +12,8 @@ use Filament\Widgets\Widget;
 
 class AtalhosWidget extends Widget
 {
+    protected static bool $isLazy = false;
+
     protected static ?int $sort = 2;
 
     protected int|string|array $columnSpan = 'full';
@@ -32,7 +34,7 @@ class AtalhosWidget extends Widget
                 ['label' => 'Equipe', 'url' => TeamMemberResource::getUrl(), 'icon' => 'heroicon-o-user-group', 'external' => false],
                 ['label' => 'Novo conteúdo', 'url' => PostResource::getUrl('create'), 'icon' => 'heroicon-o-pencil-square', 'external' => false],
             ],
-            'pendentes' => Page::query()->whereNotNull('review_note')->where('review_note', '!=', '')->orderBy('sort')->get(['id', 'title', 'review_note']),
+            'pendentes' => Page::query()->whereNotNull('review_note')->where('review_note', '!=', '')->orderBy('sort')->get(['id', 'slug', 'title', 'review_note']),
         ];
     }
 }
