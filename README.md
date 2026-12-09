@@ -1,58 +1,164 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Betete e Sgotti Advogados — site institucional e painel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Site do escritório **Betete e Sgotti Advogados** (Monções/SP), com as áreas de Direito Previdenciário (INSS) e Direito dos Servidores Públicos, e um painel para editar o conteúdo em `/painel`.
 
-## About Laravel
+Os textos institucionais ficam no banco de dados e são editados pelo painel. Os seeders carregam o conteúdo aprovado no briefing. Nenhum texto institucional fica fixo nos templates, só os rótulos de interface.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | PHP 8.4 (mínimo 8.3) |
+| Framework | Laravel 13 |
+| Painel | Filament 5 (`/painel`), com 2FA por aplicativo autenticador |
+| Front | Blade, Tailwind CSS 4 e Alpine.js, com build pelo Vite. Fontes locais via `@fontsource` |
+| Banco | MySQL 8 / MariaDB 10.6+ em produção; SQLite no desenvolvimento |
+| Imagens | `spatie/laravel-medialibrary` (conversões WebP: thumb, card, hero) |
+| Configurações | `spatie/laravel-settings` (dados do escritório e textos da home) |
+| Outros | `symfony/html-sanitizer`, `spatie/laravel-sitemap`, `spatie/laravel-activitylog` |
+| Qualidade | Pest, Larastan (nível 6), Pint e GitHub Actions |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Instalação local
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Requisitos:
+- PHP 8.4 com as extensões `intl`, `pdo_sqlite` (ou `pdo_mysql`), `exif`, `gd`, `zip`, `fileinfo` e `mbstring`.
+- Composer 2.
+- Node 22+.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+# preencha ADMIN_EMAIL e ADMIN_PASSWORD no .env
+touch database/database.sqlite
+php artisan migrate --seed
+php artisan storage:link
+npm install
+npm run build        # ou: npm run dev
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Endereços:
+- Site: http://localhost:8000
+- Painel: http://localhost:8000/painel, com o usuário definido em `ADMIN_EMAIL` e `ADMIN_PASSWORD`.
 
-## Contributing
+Para recriar tudo do zero com o conteúdo do briefing, use `php artisan migrate:fresh --seed`. Esse comando **apaga o banco**.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Testes e qualidade
 
-## Code of Conduct
+```bash
+vendor/bin/pest                 # testes (banco SQLite em memória, com os seeders)
+vendor/bin/phpstan analyse      # Larastan nível 6
+vendor/bin/pint                 # formatação
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+O workflow `.github/workflows/ci.yml` roda os três a cada push e pull request.
 
-## Security Vulnerabilities
+Os testes cobrem:
+- Todas as rotas públicas e seus `h1`.
+- A ausência de "Saúde", "Trabalhista", "&" no nome, "grátis" e "garant" nas páginas públicas.
+- As mensagens de WhatsApp de cada slide e página.
+- O formulário de contato: validação, honeypot, limite de envios e fila de e-mail.
+- A sanitização de HTML dos posts.
+- Os redirecionamentos 301.
+- O acesso ao painel e as permissões por perfil.
+- Upload aceitando somente imagens.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Variáveis de ambiente
 
-## License
+| Variável | Uso |
+|---|---|
+| `APP_ENV`, `APP_DEBUG`, `APP_URL` | Em produção: `production`, `false` e a URL com `https://` |
+| `APP_LOCALE`, `APP_TIMEZONE` | `pt_BR` e `America/Sao_Paulo` |
+| `SITE_NOINDEX` | `true` em homologação: envia `noindex` em todas as páginas e faz o `robots.txt` bloquear tudo |
+| `FORCE_HTTPS` | `true` com SSL: força HTTPS e envia HSTS |
+| `SESSION_SECURE_COOKIE` | `true` em produção |
+| `DB_*` | Conexão MySQL/MariaDB em produção |
+| `QUEUE_CONNECTION` | `database`. O e-mail do formulário é enviado pela fila |
+| `MAIL_*` | SMTP. O remetente deve ser um endereço do domínio do escritório |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primeiro administrador, criado pelo `db:seed` |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile no formulário. Vazias = desligado |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+O WhatsApp, os telefones, o e-mail que recebe o formulário, o endereço, o mapa, o GA4 e o widget de avaliações **não** ficam no `.env`. Eles são definidos no painel, em *Configurações → Dados do escritório*.
+
+## Painel (`/painel`)
+
+| Menu | O que faz | Quem acessa |
+|---|---|---|
+| Site → Página inicial | Textos de todas as seções da home | Admin e editor |
+| Site → Carrossel | Slides: textos, botões, mensagem do WhatsApp, ilustração ou foto. Para reordenar, arraste | Admin e editor |
+| Site → Páginas | Páginas internas montadas com blocos (lista, tabela, cards, documentos, perguntas frequentes, destaque, texto livre), SEO e menu | Admin e editor |
+| Site → Equipe | Advogados, com foto recortada em 1:1 | Admin e editor |
+| Conteúdos | Blog: texto, capa 16:9, situação, agendamento e categorias | Admin e editor |
+| Configurações | Dados do escritório, redirecionamentos 301, usuários e log de atividades | Somente admin |
+
+Regras do painel:
+- Não existe cadastro público.
+- Em produção, o 2FA (aplicativo autenticador) é obrigatório no primeiro acesso.
+- Páginas com texto que o escritório ainda precisa revisar mostram um aviso e aparecem no painel inicial.
+
+## Deploy
+
+### Homologação
+
+1. Use um subdomínio, por exemplo `novo.dominio`, com `SITE_NOINDEX=true`.
+2. O servidor precisa de PHP 8.3 ou superior com as extensões acima. O *document root* deve apontar para `public/`.
+3. Instale e prepare a aplicação:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   npm ci && npm run build        # ou envie public/build já compilado
+   php artisan migrate --force --seed
+   php artisan storage:link
+   php artisan optimize
+   ```
+4. Configure o cron do servidor, a cada minuto:
+   ```
+   * * * * * cd /caminho/do/site && php artisan schedule:run >> /dev/null 2>&1
+   ```
+   Para processar a fila sem um processo permanente (hospedagem compartilhada), agende também:
+   ```
+   * * * * * cd /caminho/do/site && php artisan queue:work --stop-when-empty --max-time=50 >> /dev/null 2>&1
+   ```
+5. Faça backup diário do banco e da pasta `storage/app/public` (imagens).
+
+### Produção
+
+Use `APP_DEBUG=false`, `FORCE_HTTPS=true`, `SESSION_SECURE_COOKIE=true` e `SITE_NOINDEX=false`. Depois:
+- Envie o `/sitemap.xml` ao Google Search Console.
+- Cadastre os redirecionamentos dos endereços antigos no painel. A Fase 2 terá um comando para importar as notícias antigas.
+
+## Estrutura principal
+
+```
+app/
+  Filament/            painel: recursos, páginas de configuração, widgets, blocos do Builder
+  Http/Middleware/     HandleRedirects (301 do painel) e SecurityHeaders (CSP, HSTS, noindex)
+  Models/              Page, Slide, TeamMember, Post, Category, Redirect, User
+  Settings/            GeneralSettings (escritório) e HomeSettings (textos da home)
+  Support/             HtmlSanitizer, JsonLd, Navigation, Icons, Turnstile
+  helpers.php          wa() gera o link do WhatsApp com a mensagem pronta
+database/
+  seeders/             conteúdo completo do briefing (Anexo A) e fotos iniciais da equipe
+  settings/            valores iniciais das configurações
+resources/
+  css/app.css          tokens da identidade visual (Tailwind 4 @theme)
+  js/                  carrossel e consentimento de cookies (Alpine)
+  views/
+    components/site/   header, rodapé, carrossel, cards, banner de cookies
+    components/illustration/  as 5 ilustrações SVG do carrossel
+    blocks/            renderização dos 7 tipos de bloco das páginas internas
+```
+
+## Regras de conteúdo (OAB, Provimento 205/2021)
+
+O nome do escritório se escreve sempre "Betete e Sgotti Advogados", com "e".
+
+O site não pode ter:
+- Promessa de resultado.
+- Preço ou gratuidade.
+- Superlativos.
+- Comparação com outros escritórios.
+- Depoimentos escritos pelo escritório.
+- Imagens de dinheiro ou de cartão do INSS.
+
+As avaliações aparecem só pelo widget do Google, como os clientes publicaram.

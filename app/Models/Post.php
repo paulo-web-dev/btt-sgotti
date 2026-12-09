@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
@@ -25,8 +26,8 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property ?string $excerpt
  * @property string $body
  * @property PostStatus $status
- * @property ?\Illuminate\Support\Carbon $published_at
- * @property ?\Illuminate\Support\Carbon $updated_at
+ * @property ?Carbon $published_at
+ * @property ?Carbon $updated_at
  */
 #[Fillable([
     'title', 'slug', 'excerpt', 'body', 'category_id', 'user_id', 'status', 'published_at', 'cover_alt',
