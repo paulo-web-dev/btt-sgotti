@@ -60,7 +60,7 @@ class PageSeeder extends Seeder
     }
 
     /**
-     * @param  list<array{0: string, 1: string|null}>  $itens  [título, texto]
+     * @param  list<array{0: string, 1: string|null, 2?: string}>  $itens  [título, texto, ícone opcional]
      * @return array{type: string, data: array<string, mixed>}
      */
     private function cards(?string $titulo, array $itens, ?string $intro = null, ?string $icone = null): array

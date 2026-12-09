@@ -18,6 +18,16 @@ use Spatie\Activitylog\Support\LogOptions;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
+/**
+ * @property int $id
+ * @property string $title
+ * @property string $slug
+ * @property ?string $excerpt
+ * @property string $body
+ * @property PostStatus $status
+ * @property ?\Illuminate\Support\Carbon $published_at
+ * @property ?\Illuminate\Support\Carbon $updated_at
+ */
 #[Fillable([
     'title', 'slug', 'excerpt', 'body', 'category_id', 'user_id', 'status', 'published_at', 'cover_alt',
     'seo_title', 'seo_description', 'legacy_id',

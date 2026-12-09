@@ -39,10 +39,10 @@ class TeamMember extends Model implements HasMedia
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('card')
+            ->nonQueued()
             ->format('webp')
             ->fit(Fit::Crop, 600, 600)
-            ->quality(80)
-            ->nonQueued();
+            ->quality(80);
     }
 
     /**

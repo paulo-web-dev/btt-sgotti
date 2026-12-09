@@ -33,7 +33,7 @@ class JsonLd
             'address' => ['@type' => 'PostalAddress'] + config('site.postal_address'),
             'areaServed' => ['@type' => 'Country', 'name' => 'Brasil'],
             'knowsAbout' => ['Direito Previdenciário', 'Direito dos Servidores Públicos'],
-            'sameAs' => array_values(array_filter([$settings->google_reviews_url])),
+            'sameAs' => array_filter([$settings->google_reviews_url]),
             'employee' => $team?->map(fn (TeamMember $member): array => self::attorney($member, false))->values()->all(),
         ]);
     }

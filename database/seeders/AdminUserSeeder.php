@@ -13,8 +13,8 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        $email = env('ADMIN_EMAIL');
-        $password = env('ADMIN_PASSWORD');
+        $email = config('site.admin.email');
+        $password = config('site.admin.password');
 
         if (blank($email) || blank($password)) {
             $this->command?->warn('ADMIN_EMAIL/ADMIN_PASSWORD não definidos no .env: administrador não foi criado.');
@@ -23,7 +23,7 @@ class AdminUserSeeder extends Seeder
         }
 
         $user = User::firstOrNew(['email' => $email]);
-        $user->name = (string) env('ADMIN_NAME', 'Administrador');
+        $user->name = (string) config('site.admin.name', 'Administrador');
         $user->role = UserRole::Admin;
 
         if (! $user->exists) {

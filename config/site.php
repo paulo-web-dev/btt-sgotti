@@ -15,6 +15,13 @@ return [
     /*
     | Cloudflare Turnstile no formulário de contato (desligado se a chave secreta estiver vazia).
     */
+    // Administrador criado pelo seeder (AdminUserSeeder).
+    'admin' => [
+        'name' => env('ADMIN_NAME', 'Administrador'),
+        'email' => env('ADMIN_EMAIL'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
     'turnstile' => [
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
