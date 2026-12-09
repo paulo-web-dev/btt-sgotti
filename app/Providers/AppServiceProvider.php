@@ -19,7 +19,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        if (config('site.force_https')) {
+        // Atrás do proxy, o X-Forwarded-Proto já gera URLs https; isto garante o mesmo
+        // também em comandos e filas (sem requisição), só em produção.
+        if ($this->app->isProduction() && config('site.force_https')) {
             URL::forceScheme('https');
         }
 
