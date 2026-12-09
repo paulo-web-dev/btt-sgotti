@@ -133,7 +133,132 @@ O comando pede nome, e-mail e senha (a senha não aparece ao digitar). Se o e-ma
 
 ## Deploy
 
-### Homologação
+### Deploy em produção (Docker)
+
+O servidor (Ubuntu 20.04) já tem um Apache que serve outros sites com PHP 8.2. Por isso o site roda num **container PHP 8.4 + Apache** que escuta só em `127.0.0.1:8081`. O Apache do servidor cuida do SSL (certbot) e faz o proxy reverso. O código fica em `/var/www/btt-sgotti` no servidor e é montado no container, então o deploy não reconstrói a imagem. O banco é o MySQL 8 do próprio servidor.
+
+| Arquivo | Para quê |
+|---|---|
+| `docker/production/Dockerfile` | Imagem `php:8.4.22-apache` com as extensões do projeto, rodando como `www-data` (uid 33, o mesmo do Ubuntu) |
+| `docker/production/php.ini`, `apache.conf` | OPcache de produção, limites de upload de 16 MB, DocumentRoot `public/` |
+| `docker-compose.prod.yml` | Serviço `app` (container `btt-sgotti`), `network_mode: host`, reinício automático |
+| `deploy.sh` | Atualização com um comando |
+
+**Pré-requisitos no servidor:**
+- Docker com o plugin compose (`docker compose version`).
+- Node 20.19 ou superior (o CI compila com 20.20).
+- Git.
+- Os módulos `proxy`, `proxy_http` e `headers` do Apache: `a2enmod proxy proxy_http headers`.
+
+**1. Banco** (no MySQL do servidor):
+
+```sql
+CREATE DATABASE betetesgotti CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'betetesgotti'@'localhost' IDENTIFIED BY 'troque-esta-senha';
+CREATE USER 'betetesgotti'@'127.0.0.1' IDENTIFIED BY 'troque-esta-senha';
+GRANT ALL PRIVILEGES ON betetesgotti.* TO 'betetesgotti'@'localhost', 'betetesgotti'@'127.0.0.1';
+```
+
+O container conecta por TCP em `127.0.0.1`. Por isso existe o usuário `@'127.0.0.1'`: o `@'localhost'` só vale para o socket.
+
+**2. Primeira instalação** (como root):
+
+```bash
+cd /var/www
+git clone https://github.com/paulo-web-dev/btt-sgotti.git
+cd btt-sgotti
+cp .env.example .env
+nano .env    # ver a lista abaixo
+
+docker compose -f docker-compose.prod.yml up -d --build
+./deploy.sh  # composer, build do front, migrations e caches
+
+docker exec -u www-data btt-sgotti php artisan key:generate --force
+docker exec -u www-data btt-sgotti php artisan optimize:clear
+docker exec -u www-data btt-sgotti php artisan db:seed --force
+docker exec -u root btt-sgotti php artisan storage:link   # root: public/ pertence ao root
+docker exec -it -u www-data btt-sgotti php artisan app:criar-admin
+docker exec -u www-data btt-sgotti php artisan optimize
+docker restart btt-sgotti
+```
+
+O `db:seed` cria todo o conteúdo do briefing e as fotos. Rode-o **só na primeira instalação**. O `app:criar-admin` cria o seu acesso de administrador sem gravar a senha em nenhum arquivo.
+
+Valores do `.env` em produção (sem aspas desnecessárias e sem espaços):
+
+```
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://novo.betetesgottiadvogados.com.br
+FORCE_HTTPS=true
+SESSION_SECURE_COOKIE=true
+SITE_NOINDEX=true            # homologação; false quando virar o site oficial
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=betetesgotti
+DB_USERNAME=betetesgotti
+DB_PASSWORD=...              # a senha criada no passo 1
+MAIL_MAILER=smtp             # e os MAIL_* do provedor do escritório
+LOG_LEVEL=warning
+```
+
+**3. Apache do servidor** (`/etc/apache2/sites-available/novo-betete.conf`):
+
+```apache
+<VirtualHost *:80>
+    ServerName novo.betetesgottiadvogados.com.br
+    ProxyPreserveHost On
+    ProxyPass / http://127.0.0.1:8081/
+    ProxyPassReverse / http://127.0.0.1:8081/
+    RequestHeader set X-Forwarded-Proto "https" env=HTTPS
+    Header always set X-Robots-Tag "noindex, nofollow"
+    ErrorLog ${APACHE_LOG_DIR}/novo-betete-error.log
+    CustomLog ${APACHE_LOG_DIR}/novo-betete-access.log combined
+</VirtualHost>
+```
+
+```bash
+a2enmod proxy proxy_http headers
+a2ensite novo-betete && apachectl configtest && systemctl reload apache2
+certbot --apache -d novo.betetesgottiadvogados.com.br
+```
+
+O certbot cria a versão `:443` do vhost, e é nela que `env=HTTPS` envia `X-Forwarded-Proto: https`. O Laravel só aceita os cabeçalhos `X-Forwarded-*` vindos de `127.0.0.1`, configurado em `bootstrap/app.php`. Quando o site deixar de ser homologação, remova a linha `X-Robots-Tag`.
+
+**4. Cron do servidor** (`crontab -e` como root):
+
+```
+* * * * * docker exec -u www-data btt-sgotti php artisan schedule:run >> /dev/null 2>&1
+* * * * * docker exec -u www-data btt-sgotti php artisan queue:work --stop-when-empty --max-time=55 >> /dev/null 2>&1
+```
+
+A fila envia os e-mails do formulário de contato.
+
+**5. Atualizações:**
+
+```bash
+cd /var/www/btt-sgotti && ./deploy.sh
+```
+
+O script pode ser rodado de novo se algo falhar no meio. Ele faz o seguinte:
+1. `git pull --ff-only`.
+2. Sobe o container.
+3. Coloca o site em manutenção.
+4. Roda `composer install --no-dev` no container e `npm ci && npm run build` no servidor.
+5. Roda `migrate --force`, `optimize`, `filament:optimize` e `queue:restart`.
+6. Reinicia o container, porque o OPcache não revalida arquivos.
+7. Tira o site da manutenção.
+
+Se algum passo falhar, o site sai da manutenção do mesmo jeito.
+
+**Outros comandos:**
+- Logs do Laravel: `tail -f storage/logs/laravel.log`.
+- Logs do container: `docker logs -f btt-sgotti`.
+- Terminal no container: `docker exec -it -u www-data btt-sgotti bash`.
+- Backup: faça diariamente um `mysqldump` do banco e uma cópia de `storage/app/public`.
+
+### Homologação sem Docker (hospedagem comum)
 
 1. Use um subdomínio, por exemplo `novo.dominio`, com `SITE_NOINDEX=true`.
 2. O servidor precisa de PHP 8.3 ou superior com as extensões acima. O *document root* deve apontar para `public/`.

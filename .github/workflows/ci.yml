@@ -20,7 +20,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          node-version: '20.20'  # mesma versão do servidor
           cache: npm
 
       - name: Dependências PHP
@@ -58,3 +58,20 @@ jobs:
           # Sem relatório JUnit (o Pest parou antes): publica o fim da saída.
           tail -c 3000 storage/logs/pest.txt | python3 -c "import sys; t=sys.stdin.read().replace('%','%25').replace('\r','%0D').replace('\n','%0A'); print('::error title=Saída do Pest::'+t)"
           exit 1
+
+  imagem-docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build da imagem de produção
+        run: docker build -t btt-sgotti:ci docker/production
+
+      - name: Conferir PHP, extensões e Apache
+        run: |
+          docker run --rm btt-sgotti:ci php -v
+          docker run --rm btt-sgotti:ci php -m
+          docker run --rm btt-sgotti:ci whoami | grep -qx www-data
+          docker run --rm btt-sgotti:ci apache2ctl -t
+          docker run --rm btt-sgotti:ci php -i | grep -E '^(memory_limit|upload_max_filesize|post_max_size|expose_php|opcache.enable) '
