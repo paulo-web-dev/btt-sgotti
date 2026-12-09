@@ -56,7 +56,7 @@ class PainelPanelProvider extends PanelProvider
                     ->brandName('Betete e Sgotti Advogados')
                     ->recoverable(),
             ])
-            ->requiresMultiFactorAuthentication(fn (): bool => app()->isProduction())
+            ->requiresMultiFactorAuthentication(fn (): bool => (bool) config('site.painel_2fa_obrigatorio'))
             ->brandName('Betete e Sgotti Advogados')
             ->favicon(asset('favicon.svg'))
             ->darkMode(false)

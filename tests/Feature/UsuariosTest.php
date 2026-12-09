@@ -162,3 +162,20 @@ it('o seeder não altera um administrador que já existe', function (): void {
     expect($admin->name)->toBe('Nome mudado no painel')
         ->and(Hash::check('outra-senha-123', $admin->password))->toBeTrue();
 });
+
+it('2FA é opcional por padrão, inclusive em produção', function (): void {
+    app()->detectEnvironment(fn (): string => 'production');
+
+    expect(config('site.painel_2fa_obrigatorio'))->toBeFalse()
+        ->and(Filament\Facades\Filament::getPanel('painel')->isMultiFactorAuthenticationRequired())->toBeFalse();
+
+    // Administrador sem 2FA configurado entra direto no painel.
+    $this->actingAs(adminSeed())->get('/painel')->assertOk();
+});
+
+it('PAINEL_2FA_OBRIGATORIO=true torna o 2FA obrigatório em qualquer ambiente', function (string $ambiente): void {
+    app()->detectEnvironment(fn (): string => $ambiente);
+    config(['site.painel_2fa_obrigatorio' => true]);
+
+    expect(Filament\Facades\Filament::getPanel('painel')->isMultiFactorAuthenticationRequired())->toBeTrue();
+})->with(['local', 'production']);

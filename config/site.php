@@ -13,8 +13,11 @@ return [
     'force_https' => (bool) env('FORCE_HTTPS', false),
 
     /*
-    | Cloudflare Turnstile no formulário de contato (desligado se a chave secreta estiver vazia).
+    | 2FA (aplicativo autenticador) no painel. Sempre disponível em "Perfil"; com true,
+    | todo usuário sem 2FA é obrigado a configurá-lo no próximo acesso, em qualquer ambiente.
     */
+    'painel_2fa_obrigatorio' => (bool) env('PAINEL_2FA_OBRIGATORIO', false),
+
     // Administrador criado pelo seeder (AdminUserSeeder).
     'admin' => [
         'name' => env('ADMIN_NAME', 'Administrador'),
@@ -22,6 +25,9 @@ return [
         'password' => env('ADMIN_PASSWORD'),
     ],
 
+    /*
+    | Cloudflare Turnstile no formulário de contato (desligado se a chave secreta estiver vazia).
+    */
     'turnstile' => [
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret_key' => env('TURNSTILE_SECRET_KEY'),

@@ -87,6 +87,7 @@ Os testes cobrem:
 | `DB_*` | Conexão MySQL/MariaDB em produção |
 | `QUEUE_CONNECTION` | `database`. O e-mail do formulário é enviado pela fila |
 | `MAIL_*` | SMTP. O remetente deve ser um endereço do domínio do escritório |
+| `PAINEL_2FA_OBRIGATORIO` | `true` torna o 2FA obrigatório para todos os usuários do painel. Padrão: `false` (opcional) |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primeiro administrador, criado pelo `db:seed` se não existir (opcional: prefira `php artisan app:criar-admin`) |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile no formulário. Vazias = desligado |
 
@@ -105,7 +106,7 @@ O WhatsApp, os telefones, o e-mail que recebe o formulário, o endereço, o mapa
 
 Regras do painel:
 - Não existe cadastro público.
-- Em produção, o 2FA (aplicativo autenticador) é obrigatório no primeiro acesso.
+- O 2FA (aplicativo autenticador) é opcional: cada usuário pode ativá-lo em "Perfil". Com `PAINEL_2FA_OBRIGATORIO=true` no `.env`, ele passa a ser obrigatório para todos, em qualquer ambiente, e quem ainda não tiver é levado a configurá-lo no próximo acesso.
 - Páginas com texto que o escritório ainda precisa revisar mostram um aviso e aparecem no painel inicial.
 
 ### Usuários e administradores
