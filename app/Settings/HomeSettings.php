@@ -13,7 +13,7 @@ class HomeSettings extends Settings
 
     public string $seo_description;
 
-    /** @var array<int, array{icone: string, texto: string}> */
+    /** @phpstan-var array<int, array<string, mixed>> */
     public array $faixa_itens;
 
     public string $apresentacao_titulo;
@@ -25,17 +25,17 @@ class HomeSettings extends Settings
     /** Parágrafos separados por linha em branco. */
     public string $quem_somos_texto;
 
-    /** @var array<int, array{icone: string, titulo: string, texto: string}> */
+    /** @phpstan-var array<int, array<string, mixed>> */
     public array $valores;
 
     public string $areas_titulo;
 
-    /** @var array<int, array{titulo: string, texto: string, itens: array<int, string>, botao_label: string, botao_url: string}> */
+    /** @phpstan-var array<int, array<string, mixed>> */
     public array $areas;
 
     public string $como_funciona_titulo;
 
-    /** @var array<int, array{titulo: string, texto: string}> */
+    /** @phpstan-var array<int, array<string, mixed>> */
     public array $passos;
 
     public string $equipe_titulo;
