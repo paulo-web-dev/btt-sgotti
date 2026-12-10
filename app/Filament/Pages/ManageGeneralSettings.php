@@ -46,11 +46,11 @@ class ManageGeneralSettings extends SettingsPage
                     ->schema([
                         TextInput::make('whatsapp_principal')
                             ->label('Número principal (com 55 e DDD)')
-                            ->placeholder('5517997190692')
+                            ->placeholder('5517996160692')
                             ->required()
                             ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail): void {
                                 if (! preg_match('/^55\d{10,11}$/', (string) preg_replace('/\D+/', '', (string) $value))) {
-                                    $fail('Informe o número com 55, DDD e telefone. Ex.: 5517997190692.');
+                                    $fail('Informe o número com 55, DDD e telefone. Ex.: 5517996160692.');
                                 }
                             })
                             ->dehydrateStateUsing($digits)

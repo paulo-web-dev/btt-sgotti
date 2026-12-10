@@ -26,7 +26,7 @@ if (! function_exists('wa')) {
 
 if (! function_exists('formata_telefone')) {
     /**
-     * Formata dígitos (com ou sem 55) como "(17) 99719-0692".
+     * Formata dígitos (com ou sem 55) como "(17) 99616-0692".
      */
     function formata_telefone(?string $numero): string
     {

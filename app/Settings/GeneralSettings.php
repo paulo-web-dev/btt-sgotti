@@ -9,14 +9,14 @@ use Spatie\LaravelSettings\Settings;
  */
 class GeneralSettings extends Settings
 {
-    /** Número com DDI e DDD, só dígitos (ex.: 5517997190692). */
+    /** Número com DDI e DDD, só dígitos (ex.: 5517996160692). */
     public string $whatsapp_principal;
 
     public ?string $whatsapp_secundario;
 
     public string $whatsapp_mensagem_padrao;
 
-    /** Telefones exibidos (ex.: "(17) 99719-0692 e (17) 99632-9321"). */
+    /** Telefones exibidos (ex.: "(17) 99616-0692"). */
     public ?string $telefones;
 
     public string $email;

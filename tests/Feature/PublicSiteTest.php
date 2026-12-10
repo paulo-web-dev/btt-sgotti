@@ -91,7 +91,7 @@ it('usa a mensagem pronta de WhatsApp de cada página interna', function (): voi
 
 it('usa o número e a mensagem padrão no botão geral', function (): void {
     $this->get('/contato')->assertSee(
-        'https://wa.me/5517997190692?text='.rawurlencode('Olá! Vim pelo site e gostaria de falar com um advogado.'),
+        'https://wa.me/5517996160692?text='.rawurlencode('Olá! Vim pelo site e gostaria de falar com um advogado.'),
         false,
     );
 });
